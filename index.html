@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#064424">
+<meta name="robots" content="noindex">
+<title>CB La Rambla · Jornadas, vídeos y clasificación</title>
+<meta name="description" content="Resultados por jornada, vídeos de los partidos, calendario y clasificación del CB La Rambla.">
+<style>
+  :root {
+    --verde: #0b6b3a;
+    --verde-oscuro: #064424;
+    --fondo: #f4f6f3;
+    --tarjeta: #ffffff;
+    --texto: #16211a;
+    --suave: #5c6b61;
+    --borde: #dfe5df;
+    --rojo: #c0392b;
+    --sobre-boton: #ffffff;
+    --resalte: color-mix(in srgb, var(--verde) 11%, var(--tarjeta));
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --verde: #3bb873; --verde-oscuro: #0b3d22; --fondo: #0f1512; --tarjeta: #18211c; --texto: #e9efea; --suave: #9bab9f; --borde: #2a362e; --rojo: #ff7b6b; --sobre-boton: #06210f; color-scheme: dark; } }
+  :root[data-theme="dark"] { --verde: #3bb873; --verde-oscuro: #0b3d22; --fondo: #0f1512; --tarjeta: #18211c; --texto: #e9efea; --suave: #9bab9f; --borde: #2a362e; --rojo: #ff7b6b; --sobre-boton: #06210f; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; }
+  a, button, select { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; border-radius: 4px; }
+  .ancho { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .icono { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+
+  /* Cabecera */
+  header { background: linear-gradient(135deg, var(--verde-oscuro), #0b6b3a); color: #fff; padding: 28px 0; }
+  .cabecera { display: flex; align-items: center; gap: 20px; }
+  #escudo { width: clamp(56px, 12vw, 88px); height: auto; flex: none; border-radius: 50%; }
+  header .eyebrow { color: rgba(255, 255, 255, .8); margin: 0 0 2px; }
+  header h1 { margin: 0; font-size: clamp(22px, 5vw, 36px); line-height: 1.1; }
+
+  /* Pestañas */
+  .pestanas { background: var(--tarjeta); border-bottom: 1px solid var(--borde); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; }
+  .pestanas .ancho { display: flex; gap: 4px; }
+  .pestanas a {
+    display: inline-flex; align-items: center; gap: 8px; padding: 14px 14px 11px; text-decoration: none;
+    font-weight: 700; color: var(--suave); border-bottom: 3px solid transparent; white-space: nowrap;
+    transition: color .15s ease;
+  }
+  .pestanas a:hover { color: var(--texto); }
+  .pestanas a.activa { color: var(--verde); border-bottom-color: var(--verde); }
+
+  h2 { font-size: 20px; margin: 0; }
+  h2 small { font-size: 15px; font-weight: 600; color: var(--suave); }
+  .titulo-vista { margin: 28px 0 14px; }
+  .nota { color: var(--suave); margin: 6px 0 14px; }
+
+  /* Barra de jornada */
+  .barra-jornada { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 24px 0 14px; }
+  .barra-jornada h2 { font-size: 26px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .con-video {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--verde); border: 1px solid var(--verde); border-radius: 999px; padding: 4px 10px;
+  }
+  .con-video .icono { width: 18px; height: 18px; }
+  .selector { display: flex; align-items: center; gap: 8px; }
+  .selector select {
+    font: inherit; font-weight: 600; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--borde);
+    background: var(--tarjeta); color: var(--texto); min-height: 44px; min-width: 190px;
+  }
+  .paso {
+    width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 8px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); cursor: pointer;
+    transition: transform .1s ease;
+  }
+  .paso:active { transform: scale(.95); }
+  .paso:disabled { opacity: .35; cursor: default; }
+
+  /* Partido destacado */
+  .destacado { background: var(--tarjeta); border: 1px solid var(--borde); border-top: 5px solid var(--verde); border-radius: 14px; overflow: hidden; }
+  .destacado-cuerpo { padding: 18px 20px 20px; }
+  .rotulo { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pastilla { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--verde); color: var(--verde); }
+  .duelo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 18px 0 14px; text-align: center; }
+  .duelo .equipo { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+  .duelo h3 { margin: 0; font-size: clamp(15px, 3.6vw, 20px); line-height: 1.2; overflow-wrap: anywhere; }
+  .duelo .papel { font-size: 12px; color: var(--suave); }
+  .duelo .nuestro h3 { color: var(--verde); }
+  .insignia {
+    width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    background: var(--fondo); border: 1px solid var(--borde); color: var(--suave); font-weight: 800; font-size: 20px; letter-spacing: .02em;
+  }
+  img.insignia { object-fit: cover; padding: 0; border: 0; background: none; }
+  .marcador-grande { font-size: clamp(30px, 9vw, 48px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+  .marcador-grande.vs { font-size: 26px; color: var(--suave); }
+  .veredicto { display: block; margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .veredicto.v { color: var(--verde); } .veredicto.d { color: var(--rojo); }
+  .datos-partido { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; color: var(--suave); font-size: 14px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .datos-partido li { display: inline-flex; align-items: center; gap: 6px; }
+  .datos-partido .icono { width: 16px; height: 16px; }
+  .acciones { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .boton {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 20px;
+    background: var(--verde); color: var(--sobre-boton); text-decoration: none; font: inherit; font-weight: 700; border: 0; border-radius: 10px; cursor: pointer;
+    transition: filter .15s ease, transform .1s ease;
+  }
+  .boton:hover { filter: brightness(1.08); }
+  .boton:active { transform: scale(.97); }
+  .boton.secundario { background: transparent; color: var(--verde); border: 1px solid var(--verde); }
+  .sin-video { text-align: center; color: var(--suave); font-size: 14px; margin: 0; }
+  #reproductor { display: none; border-top: 1px solid var(--borde); }
+  #reproductor.abierto { display: block; }
+  #reproductor video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+  #reproductor .aviso { font-size: 13px; color: var(--suave); padding: 10px 16px; margin: 0; }
+  #reproductor .aviso.error { color: var(--rojo); }
+
+  /* Partidos de la jornada */
+  .panel { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; margin-top: 16px; overflow: hidden; }
+  .panel-titulo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--borde); }
+  .panel-titulo h2 { font-size: 17px; }
+  .interruptor { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; min-height: 44px; cursor: pointer; }
+  .interruptor input { width: 20px; height: 20px; accent-color: var(--verde); }
+  .partido { padding: 10px 16px 12px; border-bottom: 1px solid var(--borde); }
+  .partido:last-child { border-bottom: 0; }
+  .partido.nuestro { background: var(--resalte); box-shadow: inset 4px 0 0 var(--verde); }
+  .partido-info { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--suave); margin-bottom: 4px; }
+  .partido-info .estado { font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .partido.nuestro .estado { color: var(--verde); }
+  .partido-equipos { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; line-height: 1.25; }
+  .partido-equipos .loc { text-align: right; }
+  .partido-equipos .tanteo { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; min-width: 78px; text-align: center; white-space: nowrap; }
+  .partido.nuestro .partido-equipos { font-weight: 700; }
+  .gana { font-weight: 700; }
+
+  /* Tablas */
+  .tabla-caja { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borde); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--suave); white-space: nowrap; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.marcador { text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.nuestro td { background: var(--resalte); font-weight: 700; }
+  .nos { color: var(--verde); font-weight: 700; }
+  .fecha-corta { white-space: nowrap; color: var(--suave); }
+  .v { color: var(--verde); } .d { color: var(--rojo); }
+  .mini { font-size: 12px; font-weight: 700; margin-left: 6px; }
+  .pabellon { color: var(--suave); font-size: 14px; }
+  .ir-jornada { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; color: var(--verde); font-weight: 700; white-space: nowrap; }
+  .ir-jornada .icono { width: 22px; height: 22px; }
+  #tabla-calendario tbody tr { cursor: pointer; }
+  #tabla-calendario tbody tr:hover td { background: var(--resalte); }
+
+  footer { margin: 36px 0 28px; font-size: 13px; color: var(--suave); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+  /* ---------- Móvil ---------- */
+  @media (max-width: 640px) {
+    body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+    header { padding: 16px 0; }
+    .cabecera { gap: 14px; }
+    .pestanas {
+      position: fixed; top: auto; bottom: 0; left: 0; right: 0; border-bottom: 0; border-top: 1px solid var(--borde);
+      padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 12px rgba(0, 0, 0, .08);
+    }
+    .pestanas .ancho { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); gap: 0; }
+    .pestanas a {
+      flex: 1; flex-direction: column; justify-content: center; gap: 3px; padding: 8px 2px 7px; min-height: 60px;
+      font-size: 12px; border-bottom: 0; border-top: 3px solid transparent;
+    }
+    .pestanas a.activa { border-top-color: var(--verde); border-bottom-color: transparent; }
+    .pestanas .icono { width: 24px; height: 24px; }
+
+    .barra-jornada { margin: 18px 0 12px; gap: 10px; }
+    .barra-jornada h2 { font-size: 24px; }
+    .selector { width: 100%; }
+    .selector select { flex: 1; min-width: 0; }
+    .destacado-cuerpo { padding: 14px 14px 16px; }
+    .insignia { width: 52px; height: 52px; font-size: 17px; }
+    .duelo { gap: 8px; margin: 14px 0 12px; }
+    .acciones .boton { width: 100%; }
+    .titulo-vista { margin: 20px 0 12px; }
+
+    /* Calendario: cada partido es una ficha */
+    #tabla-calendario, #tabla-calendario tbody { display: block; }
+    #tabla-calendario thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tabla-caja.fichas { background: none; border: 0; border-radius: 0; overflow: visible; }
+    #tabla-calendario tr {
+      display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 2px; align-items: center;
+      grid-template-areas: "fecha ir" "partido res" "pab pab";
+      background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 8px 14px 12px; margin-bottom: 10px;
+    }
+    #tabla-calendario tr.proximo-fila { border-left: 5px solid var(--verde); }
+    #tabla-calendario td { padding: 0; border: 0; background: none !important; }
+    #tabla-calendario .c-j { display: none; }
+    #tabla-calendario .c-fecha { grid-area: fecha; font-size: 13px; }
+    #tabla-calendario .c-fecha::before { content: "J" attr(data-j) " · "; font-weight: 700; margin-right: 4px; }
+    #tabla-calendario .c-ir { grid-area: ir; text-align: right; }
+    #tabla-calendario .c-partido { grid-area: partido; font-size: 16px; line-height: 1.3; }
+    #tabla-calendario .c-res { grid-area: res; font-size: 18px; text-align: right; }
+    #tabla-calendario .c-pab { grid-area: pab; font-size: 13px; margin-top: 4px; }
+
+    /* Clasificación: solo las columnas esenciales */
+    #tabla-clasificacion { font-size: 14px; }
+    #tabla-clasificacion th, #tabla-clasificacion td { padding: 12px 6px; }
+    #tabla-clasificacion th:first-child, #tabla-clasificacion td:first-child { padding-left: 12px; }
+    #tabla-clasificacion th:last-child, #tabla-clasificacion td:last-child { padding-right: 12px; font-weight: 800; }
+    #tabla-clasificacion th:nth-child(n+6):nth-child(-n+7), #tabla-clasificacion td:nth-child(n+6):nth-child(-n+7) { display: none; }
+    footer { margin: 28px 0 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="ancho cabecera">
+    <img id="escudo" alt="Escudo del Club Baloncesto La Rambla" width="88" height="88">
+    <div>
+      <p class="eyebrow">Club Baloncesto La Rambla · 2026/2027</p>
+      <h1>La Rambla Ciudad Alfarera</h1>
+    </div>
+  </div>
+</header>
+
+<nav class="pestanas" aria-label="Secciones">
+  <div class="ancho">
+    <a href="#jornada" data-ir="jornada"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M7 10v4M16 10h1.5v4H16z"/></svg>Jornada</a>
+    <a href="#calendario" data-ir="calendario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</a>
+    <a href="#clasificacion" data-ir="clasificacion"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21V9h6v12M3 21v-7h6M15 21v-9h6v9M2 21h20"/></svg>Clasificación</a>
+  </div>
+</nav>
+
+<main class="ancho">
+ <div data-vista="jornada">
+  <div class="barra-jornada">
+    <div>
+      <span class="eyebrow" id="jor-competicion"></span>
+      <h2><span id="jor-titulo"></span> <small id="jor-total"></small>
+        <span class="con-video" id="jor-con-video" title="Jornada con vídeo" hidden><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/></svg><span class="oculto-visual">Con vídeo</span></span>
+      </h2>
+    </div>
+    <div class="selector">
+      <button class="paso" id="jor-ant" type="button" aria-label="Jornada anterior"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <label class="oculto-visual" for="sel-jornada">Seleccionar jornada</label>
+      <select id="sel-jornada"></select>
+      <button class="paso" id="jor-sig" type="button" aria-label="Jornada siguiente"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <article class="destacado" aria-live="polite">
+    <div class="destacado-cuerpo" id="destacado"></div>
+    <div id="reproductor">
+      <video id="video" controls playsinline></video>
+      <p class="aviso" id="rep-aviso">Demostración. Vídeo de FABtv, pendiente del permiso de la Federación Andaluza de Baloncesto.</p>
+    </div>
+  </article>
+
+  <section class="panel">
+    <div class="panel-titulo">
+      <h2>Partidos</h2>
+      <label class="interruptor"><input type="checkbox" id="solo-rambla"> Solo La Rambla</label>
+    </div>
+    <div id="partidos-jornada"></div>
+  </section>
+ </div>
+
+ <div data-vista="calendario" hidden>
+  <h2 class="titulo-vista">Calendario de La Rambla</h2>
+  <p class="nota" id="cal-resumen"></p>
+  <div class="tabla-caja fichas"><table id="tabla-calendario">
+    <thead><tr><th>J.</th><th>Fecha</th><th>Partido</th><th class="num">Resultado</th><th>Pabellón</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+ </div>
+
+ <div data-vista="clasificacion" hidden>
+  <h2 class="titulo-vista">Clasificación</h2>
+  <div class="tabla-caja"><table id="tabla-clasificacion">
+    <thead><tr><th class="num">N.º</th><th>Equipo</th><th class="num" title="Partidos jugados">PJ</th><th class="num" title="Partidos ganados">PG</th><th class="num" title="Partidos perdidos">PP</th><th class="num" title="Puntos a favor">PF</th><th class="num" title="Puntos en contra">PC</th><th class="num" title="Diferencia">Dif.</th><th class="num">Puntos</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+ </div>
+
+  <footer>
+    <span id="pie-fab"></span>
+    Los vídeos son de <a id="enlace-club" href="#" target="_blank" rel="noopener">FABtv</a> y pueden requerir un pase de la plataforma.
+    Las imágenes de los partidos pertenecen a la Federación Andaluza de Baloncesto.
+  </footer>
+</main>
+
+<script src="partidos.js"></script>
+<script src="datos-fab.js"></script>
+<script src="local.js" onerror="this.remove()"></script>
+<script src="demo.js" onerror="this.remove()"></script>
+<script>
+  // ---------- Utilidades ----------
+  const $ = (id) => document.getElementById(id);
+  function el(tag, clase, hijos) {
+    const e = document.createElement(tag);
+    if (clase) e.className = clase;
+    for (const h of [].concat(hijos || [])) e.append(h);
+    return e;
+  }
+  function icono(d, relleno) {
+    const NS = "http://www.w3.org/2000/svg";
+    const s = document.createElementNS(NS, "svg");
+    s.setAttribute("class", "icono"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d);
+    if (relleno) p.setAttribute("fill", "currentColor");
+    s.append(p);
+    return s;
+  }
+  const I_PLAY = "M7 4.5v15l12-7.5z";
+  const I_CAL = "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4";
+  const I_RELOJ = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2";
+  const I_LUGAR = "M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z";
+  const I_CAMARA = "M4 6h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM15 10.5l6-3.5v10l-6-3.5z";
+  const I_FLECHA = "M9 5l7 7-7 7";
+
+  const fmtLarga = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" });
+  const fmtCorta = new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric", month: "short" });
+  const fmtDia = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" });
+  const fmtHora = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" });
+  const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const fechaCorta = (iso) => { const f = new Date(iso); return fmtCorta.format(f) + " · " + fmtHora.format(f); };
+  const urlPartido = (id) => "https://www.fabtv.es/es/game/" + id;
+
+  // ---------- Datos ----------
+  const CALENDARIO = FAB_CALENDARIO.split(";").map((l) => {
+    const [j, fecha, loc, vis, pl, pv] = l.split(",");
+    return { jornada: +j, fecha, loc: +loc, vis: +vis, pl: pl === "" ? null : +pl, pv: pv === "" ? null : +pv };
+  });
+  const JORNADAS = [...new Set(CALENDARIO.map((m) => m.jornada))].sort((a, b) => a - b);
+  const esNuestro = (m) => m.loc === FAB_NOSOTROS || m.vis === FAB_NOSOTROS;
+  const nuestroDe = (j) => CALENDARIO.find((m) => m.jornada === j && esNuestro(m));
+  const NUESTROS = JORNADAS.map(nuestroDe).filter(Boolean);
+  // Vídeo de cada jornada: el partido de partidos.js que se jugó el mismo día.
+  const VIDEO = {};
+  for (const m of NUESTROS) {
+    const p = PARTIDOS.find((x) => x.fecha.slice(0, 10) === m.fecha.slice(0, 10));
+    if (p) VIDEO[m.jornada] = p;
+  }
+  const ahora = new Date();
+  const DOS_HORAS = 2 * 60 * 60 * 1000;
+  function estado(m) {
+    if (m.pl !== null) return "Finalizado";
+    const ini = new Date(m.fecha).getTime();
+    if (ahora.getTime() >= ini && ahora.getTime() < ini + DOS_HORAS) return "En juego";
+    return "Sin jugar";
+  }
+  // Jornada que se abre: la última de La Rambla durante los dos días siguientes al partido; después, la próxima.
+  function jornadaActual() {
+    const DOS_DIAS = 2 * 24 * 60 * 60 * 1000;
+    const m = [...NUESTROS].sort((a, b) => a.fecha.localeCompare(b.fecha)).find((x) => new Date(x.fecha).getTime() + DOS_DIAS > ahora.getTime());
+    return m ? m.jornada : JORNADAS[JORNADAS.length - 1];
+  }
+  const nombre = (i) => FAB_EQUIPOS[i];
+  const iniciales = (i) => nombre(i).replace(/^(CB|CD|CDB)\s+/i, "").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  function insignia(i) {
+    if (i === FAB_NOSOTROS) {
+      const img = el("img", "insignia");
+      img.src = ESCUDO; img.alt = ""; img.width = 64; img.height = 64;
+      return img;
+    }
+    const s = el("span", "insignia", iniciales(i));
+    s.setAttribute("aria-hidden", "true");
+    return s;
+  }
+
+  // ---------- Reproductor ----------
+  // El reproductor solo existe si está local.js (que no se publica) y la página se abre en este equipo.
+  const enLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  // Fuera de este equipo, solo con el enlace de demostración (ver el final del script).
+  let fuenteVideo = enLocal && typeof window.VIDEO_LOCAL === "function" ? window.VIDEO_LOCAL : null;
+  function cargarHls() {
+    return new Promise((ok, mal) => {
+      if (window.Hls) return ok();
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
+      s.onload = ok; s.onerror = mal;
+      document.head.append(s);
+    });
+  }
+  const caja = $("reproductor"), video = $("video"), aviso = $("rep-aviso");
+  const avisoBase = aviso.textContent;
+  let hls = null;
+  function cerrarVideo() {
+    if (hls) { hls.destroy(); hls = null; }
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    caja.classList.remove("abierto");
+  }
+  function falloVideo(p) {
+    aviso.className = "aviso error";
+    aviso.textContent = "No se ha podido cargar el vídeo aquí. ";
+    const a = el("a", "", "Verlo en FABtv");
+    a.href = urlPartido(p.fabtv); a.target = "_blank"; a.rel = "noopener";
+    aviso.append(a);
+  }
+  async function abrirVideo(p) {
+    cerrarVideo();
+    aviso.className = "aviso";
+    aviso.textContent = avisoBase;
+    caja.classList.add("abierto");
+    const src = fuenteVideo(p.fabtv);
+    try { await cargarHls(); } catch { /* sin hls.js se intenta la reproducción nativa */ }
+    if (window.Hls && Hls.isSupported()) {
+      hls = new Hls();
+      hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) falloVideo(p); });
+      hls.loadSource(src);
+      hls.attachMedia(video);
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = src;
+      video.onerror = () => falloVideo(p);
+    } else {
+      falloVideo(p);
+      return;
+    }
+    video.play().catch(() => {});
+    caja.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  }
+
+  // ---------- Vista de jornada ----------
+  const sel = $("sel-jornada"), jorAnt = $("jor-ant"), jorSig = $("jor-sig"), soloRambla = $("solo-rambla");
+  for (const j of JORNADAS) {
+    const m = nuestroDe(j);
+    const o = el("option", "", "J" + j + (m ? " · " + fmtDia.format(new Date(m.fecha)) : "") + (VIDEO[j] ? " 🎥" : ""));
+    o.value = j;
+    sel.append(o);
+  }
+  $("jor-competicion").textContent = FAB_COMPETICION;
+  $("jor-total").textContent = "de " + JORNADAS.length;
+  let jornada = jornadaActual();
+
+  function pintarDestacado(j) {
+    const cuerpo = $("destacado");
+    cuerpo.replaceChildren();
+    const m = nuestroDe(j);
+    if (!m) { cuerpo.append(el("p", "sin-video", "La Rambla descansa en esta jornada.")); return; }
+    const local = m.loc === FAB_NOSOTROS, est = estado(m), jugado = m.pl !== null;
+    const rotulo = est === "En juego" ? "En juego" : jugado ? "Partido de la jornada" : "Por disputar";
+    cuerpo.append(el("div", "rotulo", [el("span", "eyebrow", rotulo), el("span", "pastilla", local ? "En casa" : "Fuera")]));
+
+    const lado = (i, papel) => el("div", "equipo" + (i === FAB_NOSOTROS ? " nuestro" : ""), [insignia(i), el("h3", "", nombre(i)), el("span", "papel", papel)]);
+    const centro = el("div", "");
+    if (jugado) {
+      centro.append(el("strong", "marcador-grande", m.pl + " – " + m.pv));
+      const gana = local ? m.pl > m.pv : m.pv > m.pl;
+      centro.append(el("span", "veredicto " + (gana ? "v" : "d"), gana ? "Victoria" : "Derrota"));
+    } else {
+      centro.append(el("strong", "marcador-grande vs", "VS"));
+    }
+    cuerpo.append(el("div", "duelo", [lado(m.loc, "Local"), centro, lado(m.vis, "Visitante")]));
+
+    const f = new Date(m.fecha);
+    const dato = (d, t) => el("li", "", [icono(d), t]);
+    const datos = el("ul", "datos-partido", [dato(I_CAL, mayus(fmtLarga.format(f))), dato(I_RELOJ, fmtHora.format(f))]);
+    if (FAB_PABELLONES[j]) datos.append(dato(I_LUGAR, FAB_PABELLONES[j]));
+    cuerpo.append(datos);
+
+    const p = VIDEO[j];
+    if (!p) {
+      cuerpo.append(el("p", "sin-video", jugado ? "Este partido no tiene vídeo en FABtv." : "El vídeo estará disponible cuando FABtv programe la emisión."));
+      return;
+    }
+    const enlace = (texto, clase) => {
+      const a = el("a", "boton" + (clase ? " " + clase : ""), texto);
+      a.href = urlPartido(p.fabtv); a.target = "_blank"; a.rel = "noopener";
+      return a;
+    };
+    const acciones = el("div", "acciones");
+    if (jugado && fuenteVideo) {
+      const b = el("button", "boton", [icono(I_PLAY, true), "Ver el vídeo"]);
+      b.type = "button";
+      b.addEventListener("click", () => abrirVideo(p));
+      acciones.append(b, enlace("Abrir en FABtv", "secundario"));
+    } else {
+      acciones.append(enlace(jugado ? "Ver el partido en FABtv" : est === "En juego" ? "Ver en directo en FABtv" : "Ver la emisión en FABtv"));
+    }
+    cuerpo.append(acciones);
+  }
+
+  function pintarPartidos(j) {
+    const cont = $("partidos-jornada");
+    cont.replaceChildren();
+    const lista = CALENDARIO.filter((m) => m.jornada === j && (!soloRambla.checked || esNuestro(m))).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    for (const m of lista) {
+      const nuestro = esNuestro(m), jugado = m.pl !== null;
+      const loc = el("span", "loc" + (jugado && m.pl > m.pv ? " gana" : ""), nombre(m.loc));
+      const vis = el("span", "vis" + (jugado && m.pv > m.pl ? " gana" : ""), nombre(m.vis));
+      cont.append(el("article", "partido" + (nuestro ? " nuestro" : ""), [
+        el("div", "partido-info", [el("span", "", fechaCorta(m.fecha)), el("span", "estado", nuestro ? "Nuestro equipo" : estado(m))]),
+        el("div", "partido-equipos", [loc, el("strong", "tanteo", jugado ? m.pl + " – " + m.pv : "–"), vis]),
+      ]));
+    }
+    if (!lista.length) cont.append(el("p", "sin-video", "La Rambla descansa en esta jornada."));
+  }
+
+  function pintarJornada() {
+    cerrarVideo();
+    sel.value = jornada;
+    $("jor-titulo").textContent = "Jornada " + jornada;
+    $("jor-con-video").hidden = !VIDEO[jornada];
+    jorAnt.disabled = jornada <= JORNADAS[0];
+    jorSig.disabled = jornada >= JORNADAS[JORNADAS.length - 1];
+    pintarDestacado(jornada);
+    pintarPartidos(jornada);
+  }
+  function irJornada(j) {
+    if (!JORNADAS.includes(j)) return;
+    jornada = j;
+    try { history.replaceState(null, "", "#jornada-" + j); } catch { /* sin historial */ }
+    mostrarVista();
+  }
+  jorAnt.addEventListener("click", () => irJornada(jornada - 1));
+  jorSig.addEventListener("click", () => irJornada(jornada + 1));
+  sel.addEventListener("change", () => irJornada(+sel.value));
+  soloRambla.addEventListener("change", () => pintarPartidos(jornada));
+
+  // ---------- Calendario ----------
+  const cuerpoCal = document.querySelector("#tabla-calendario tbody");
+  let ganados = 0, perdidos = 0, hayProximo = false;
+  const span = (clase, t) => el("span", clase, t);
+  for (const m of [...NUESTROS].sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+    const local = m.loc === FAB_NOSOTROS, jugado = m.pl !== null;
+    const celdaRes = el("td", "marcador c-res", jugado ? m.pl + " – " + m.pv : "–");
+    if (jugado) {
+      const gana = local ? m.pl > m.pv : m.pv > m.pl;
+      gana ? ganados++ : perdidos++;
+      celdaRes.append(span("mini " + (gana ? "v" : "d"), gana ? "V" : "D"));
+    }
+    const celdaFecha = el("td", "fecha-corta c-fecha", fechaCorta(m.fecha));
+    celdaFecha.dataset.j = m.jornada;
+    const ir = el("a", "ir-jornada", VIDEO[m.jornada] && jugado ? icono(I_CAMARA) : icono(I_FLECHA));
+    ir.href = "#jornada-" + m.jornada;
+    ir.setAttribute("aria-label", "Ver la jornada " + m.jornada + (VIDEO[m.jornada] && jugado ? ", con vídeo" : ""));
+    const esProximo = !jugado && !hayProximo;
+    if (esProximo) hayProximo = true;
+    const eq = (i) => (i === FAB_NOSOTROS ? span("nos", nombre(i)) : nombre(i));
+    const fila = el("tr", esProximo ? "proximo-fila" : "", [
+      el("td", "num c-j", String(m.jornada)),
+      celdaFecha,
+      el("td", "c-partido", [eq(m.loc), " – ", eq(m.vis)]),
+      celdaRes,
+      el("td", "pabellon c-pab", FAB_PABELLONES[m.jornada] || ""),
+      el("td", "c-ir", ir),
+    ]);
+    fila.addEventListener("click", (e) => { if (!e.target.closest("a")) location.hash = "#jornada-" + m.jornada; });
+    cuerpoCal.append(fila);
+  }
+  $("cal-resumen").textContent = (ganados + perdidos) + " partidos jugados: " + ganados + (ganados === 1 ? " victoria y " : " victorias y ") +
+    perdidos + (perdidos === 1 ? " derrota." : " derrotas.") + " Toca un partido para ver su jornada.";
+
+  // ---------- Clasificación ----------
+  const cuerpoClas = document.querySelector("#tabla-clasificacion tbody");
+  FAB_CLASIFICACION.forEach(([eq, pj, pg, pp, pf, pc, pts], i) => {
+    const dif = pf - pc;
+    cuerpoClas.append(el("tr", eq === FAB_NOSOTROS ? "nuestro" : "", [
+      el("td", "num", String(i + 1)),
+      el("td", "", nombre(eq)),
+      ...[pj, pg, pp, pf, pc].map((n) => el("td", "num", String(n))),
+      el("td", "num", (dif > 0 ? "+" : "") + dif),
+      el("td", "num", String(pts)),
+    ]));
+  });
+
+  // ---------- Pestañas y direcciones (#jornada-6, #calendario, #clasificacion) ----------
+  function mostrarVista() {
+    const [v, n] = location.hash.slice(1).split("-");
+    const vista = ["jornada", "calendario", "clasificacion"].includes(v) ? v : "jornada";
+    if (vista === "jornada" && JORNADAS.includes(+n)) jornada = +n;
+    document.querySelectorAll("[data-vista]").forEach((d) => (d.hidden = d.dataset.vista !== vista));
+    document.querySelectorAll("[data-ir]").forEach((a) => {
+      const activa = a.dataset.ir === vista;
+      a.classList.toggle("activa", activa);
+      activa ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+    });
+    if (vista === "jornada") pintarJornada(); else cerrarVideo();
+  }
+  addEventListener("hashchange", () => { mostrarVista(); scrollTo(0, 0); });
+  mostrarVista();
+
+  // ---------- Enlace de demostración: …/#demo=CLAVE activa el reproductor en este navegador ----------
+  (async () => {
+    let clave = null;
+    if (location.hash.startsWith("#demo=")) {
+      clave = decodeURIComponent(location.hash.slice(6));
+      try { history.replaceState(null, "", location.pathname); } catch { location.hash = ""; }
+      try { localStorage.setItem("demo", clave); } catch { /* sin almacenamiento: vale para esta visita */ }
+    } else {
+      try { clave = localStorage.getItem("demo"); } catch { /* sin almacenamiento */ }
+    }
+    if (fuenteVideo || !clave || !window.VIDEO_DEMO || !(window.crypto && crypto.subtle)) return;
+    try {
+      const b = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveKey"]);
+      const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b(VIDEO_DEMO.sal), iterations: 100000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      const plantilla = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b(VIDEO_DEMO.iv) }, k, b(VIDEO_DEMO.datos)));
+      fuenteVideo = (id) => plantilla.replace("{id}", id);
+      mostrarVista();
+    } catch {
+      try { localStorage.removeItem("demo"); } catch { /* nada que borrar */ }
+    }
+  })();
+
+  // ---------- Pie y escudo ----------
+  const [aa, mm, dd] = FAB_ACTUALIZADO.split("-");
+  const enlaceFab = el("a", "", "Federación Andaluza de Baloncesto");
+  enlaceFab.href = FAB_FUENTE; enlaceFab.target = "_blank"; enlaceFab.rel = "noopener";
+  $("pie-fab").append("Resultados, calendario y clasificación: ", enlaceFab, ", actualizados el " + dd + "/" + mm + "/" + aa + ". ");
+  $("enlace-club").href = CLUB_FABTV;
+  const escudo = $("escudo");
+  escudo.onerror = () => escudo.remove();
+  escudo.src = ESCUDO;
+</script>
+</body>
+</html>
