@@ -6,10 +6,11 @@ const leer = (f) => fs.readFileSync(path.join(__dirname, f), "utf8");
 const html = leer("index.html");
 const estilo = html.match(/<style>[\s\S]*?<\/style>/)[0];
 let cuerpo = html.match(/<body>([\s\S]*)<\/body>/)[1];
-cuerpo = cuerpo
-  .replace('<script src="partidos.js"></script>', () => "<script>\n" + leer("partidos.js") + "\n</script>")
-  .replace('<script src="datos-fab.js"></script>', () => "<script>\n" + leer("datos-fab.js") + "\n</script>")
-  .replace(/<script src="(local|demo)\.js"[^>]*><\/script>\n?/g, "");
+// Sustituye el bloque de carga de datos (document.write con marca de tiempo) por los datos incrustados.
+// local.js y demo.js no se incluyen: el artefacto solo enlaza a FABtv.
+const incrustados = "<script>\n" + leer("partidos.js") + "\n</script>\n<script>\n" + leer("datos-fab.js") + "\n</script>";
+cuerpo = cuerpo.replace(/<!-- carga-datos[\s\S]*?<\/script>/, () => incrustados);
+if (cuerpo.includes("document.write")) throw new Error("No se ha podido incrustar los datos: el bloque de carga ha cambiado.");
 const salida = '<title>CB La Rambla</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' + estilo + "\n" + cuerpo.trim() + "\n";
 fs.writeFileSync(path.join(__dirname, "artefacto.html"), salida);
 console.log("artefacto.html: " + Math.round(salida.length / 1024) + " KB");

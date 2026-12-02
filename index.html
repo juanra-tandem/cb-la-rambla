@@ -289,10 +289,16 @@
   </footer>
 </main>
 
-<script src="partidos.js"></script>
-<script src="datos-fab.js"></script>
-<script src="local.js" onerror="this.remove()"></script>
-<script src="demo.js" onerror="this.remove()"></script>
+<!-- carga-datos: con marca de tiempo para que el navegador no sirva una copia antigua -->
+<script>
+  (function () {
+    var v = "?v=" + Date.now();
+    document.write('<script src="partidos.js' + v + '"><\/script>');
+    document.write('<script src="datos-fab.js' + v + '"><\/script>');
+    document.write('<script src="local.js' + v + '" onerror="this.remove()"><\/script>');
+    document.write('<script src="demo.js' + v + '" onerror="this.remove()"><\/script>');
+  })();
+</script>
 <script>
   // ---------- Utilidades ----------
   const $ = (id) => document.getElementById(id);
