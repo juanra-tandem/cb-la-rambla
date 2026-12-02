@@ -478,8 +478,9 @@
       return a;
     };
     const acciones = el("div", "acciones");
-    if (jugado && fuenteVideo) {
-      const b = el("button", "boton", [icono(I_PLAY, true), "Ver el vídeo"]);
+    const enJuego = est === "En juego";
+    if ((jugado || enJuego) && fuenteVideo) {
+      const b = el("button", "boton", [icono(I_PLAY, true), jugado ? "Ver el vídeo" : "Ver en directo"]);
       b.type = "button";
       b.addEventListener("click", () => abrirVideo(p));
       acciones.append(b, enlace("Abrir en FABtv", "secundario"));
