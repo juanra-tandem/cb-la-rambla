@@ -11,6 +11,13 @@ const CLUB_FABTV = "https://www.fabtv.es/es/club/la-rambla-ciudad-alfarera-2";
 
 const PARTIDOS = [
   {
+    fecha: "2026-12-02T21:25",
+    rival: "CB Utrera",
+    local: true,
+    categoria: "N1 Masculina",
+    fabtv: "6b0769084060d08d92e024ae",
+  },
+  {
     fecha: "2026-11-21T18:25",
     rival: "Viso UCAL Lucena",
     local: true,
