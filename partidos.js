@@ -11,6 +11,21 @@ const CLUB_FABTV = "https://www.fabtv.es/es/club/la-rambla-ciudad-alfarera-2";
 
 const PARTIDOS = [
   {
+    fecha: "2026-12-19T20:25",
+    rival: "CB San Fernando",
+    local: false,
+    categoria: "N1 Masculina",
+    fabtv: "6b1dd2dad88fe8b769583ce0",
+  },
+  {
+    fecha: "2026-12-12T18:25",
+    rival: "CD Gines Baloncesto",
+    local: true,
+    categoria: "N1 Masculina",
+    resultado: { nuestro: 64, rival: 79 },
+    fabtv: "6b14983ad54056213f9e551d",
+  },
+  {
     fecha: "2026-12-02T21:25",
     rival: "CB Utrera",
     local: true,
