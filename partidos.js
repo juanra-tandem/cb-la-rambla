@@ -15,6 +15,7 @@ const PARTIDOS = [
     rival: "CB San Fernando",
     local: false,
     categoria: "N1 Masculina",
+    resultado: { nuestro: 76, rival: 89 },
     fabtv: "6b1dd2dad88fe8b769583ce0",
   },
   {
